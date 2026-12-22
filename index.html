@@ -8327,7 +8327,7 @@ html body #accueil .v4-hero[data-reg=sinnoh] .hv428-bg{filter:saturate(1.15) hue
 </section>
 
   </div></main>
-  <footer class="foot"><div class="wrap"><span>Pokémon Résonance · fangame non officiel · v10.31</span><span>Pokémon © Nintendo · Creatures Inc. · GAME FREAK · fangame sans affiliation</span></div></footer>
+  <footer class="foot"><div class="wrap"><span>Pokémon Résonance · fangame non officiel · v10.32</span><span>Pokémon © Nintendo · Creatures Inc. · GAME FREAK · fangame sans affiliation</span></div></footer>
  </div>
 
  <nav class="bnav" aria-label="Navigation">
@@ -78423,19 +78423,6 @@ mini = function (t) {
 };
 
 /* ---------- 2. météo et saisons de l’Accueil (canevas animé, boucle sans couture) ---------- */
-const FXI1022 = {};
-function fxImg1022(src) {
-  let o = FXI1022[src];
-  if (!o) {
-    o = FXI1022[src] = { im: new Image(), ok: false };
-    o.im.onload = () => {
-      o.ok = true;
-    };
-    o.im.src = src;
-  }
-  return o;
-}
-const FXS1022 = { cv: null, sun: null, raf: 0, t: 7, L: [], P: [], key: '', vis: false, W: 0, H: 0, cw: 0, ch: 0, dpr: 1, io: null, ro: null, fixe: false, wk: null, fait: '', scene: 0, on: false };
 function fxDef1022(wx, se) {  // se : saison
   const A = FXA1022,
     L = [],
@@ -78478,304 +78465,124 @@ function fxDef1022(wx, se) {  // se : saison
   }
   return { L, P, G };
 }
-/* ---------- moteur : animation dans un fil séparé (OffscreenCanvas), image fixe sinon ----------
-   Le fil principal ne dessine rien pendant l'animation : l'interface reste libre pour les touchers.
-   Mode fluide, calme, mouvements réduits ou appareil sans OffscreenCanvas : une seule image fixe. */
-const FXW1022 = `let cv=null,g=null,L=[],P=[],G=[],W=0,H=0,d=1,on=false,t=7,last=0,raf=0,iv=30,c2=null,g2=null;
-const RA=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),40);
-onmessage=e=>{const m=e.data;
- if(m.type==='init'){cv=m.canvas;g=cv.getContext('2d');if(m.devant){c2=m.devant;g2=c2.getContext('2d');}}
- else if(m.type==='size'){W=m.w;H=m.h;d=m.dpr;if(cv){cv.width=Math.round(W*d);cv.height=Math.round(H*d);}if(c2){c2.width=cv.width;c2.height=cv.height;}L.forEach(l=>l.pat=null);draw();}
- else if(m.type==='scene'){[...L,...P].forEach(x=>{try{x.img.close()}catch(e){}});L=m.L;P=m.P;G=m.G||[];t=7;draw();}
- else if(m.type==='run'){on=m.on;iv=m.iv||30;if(on&&!raf){last=performance.now();raf=RA(frame);}}
+/* ---------- moteur v10.32 : images qui défilent (CSS/WAAPI), sans canvas ----------
+   Certains navigateurs de téléphone affichaient les canvas météo en blanc opaque : on n'utilise
+   plus que de simples images de fond déplacées par le compositeur. */
+const MTC1031 = {};
+function mtClasse1031(src) {
+  let c = MTC1031[src];
+  if (!c) {
+    c = MTC1031[src] = 'mtk' + Object.keys(MTC1031).length;
+    let st = document.getElementById('mt1031css');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'mt1031css';
+      document.head.appendChild(st);
+    }
+    st.appendChild(document.createTextNode(`.${c}{background-image:url("${src}")}\n`));
+  }
+  return c;
+}
+const mtAlea1031 = (i, k) => {
+  const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
+  return x - Math.floor(x);
 };
-function frame(now){raf=0;if(!on)return;raf=RA(frame);if(now-last<iv)return;const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;draw();}
-function draw(){if(!g||!W||!H)return;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
- g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;for(const e of G)if(e.k==='voile'){g.fillStyle='rgba('+e.c+','+(e.a*(.85+.15*Math.sin(t*.6))).toFixed(3)+')';g.fillRect(0,0,W,H);}
- for(const l of L){const im=l.img;if(!l.pat)l.pat=g.createPattern(im,'repeat');const k=l.s/im.width,sw=l.sway?Math.sin(t*.7+(l.s%7))*l.sway:0;
-  const tx=((((l.vx*t+sw)%l.s)+l.s)%l.s)-l.s,ty=((((l.vy*t)%l.s)+l.s)%l.s)-l.s;
-  g.setTransform(d*k,0,0,d*k,d*tx,d*ty);g.globalAlpha=l.a*(l.tw?.72+.28*Math.sin(t*1.3*l.tw):1);g.fillStyle=l.pat;g.fillRect(-tx/k,-ty/k,W/k,H/k);}
- g.setTransform(d,0,0,d,0,0);
- for(const p of P){const im=p.img,y=((p.v*(H+70)+p.vy*t)%(H+70))-35,x=((((p.u*(W+60)+(p.vx||0)*(t+Math.sin(t*.45)*1.6)+Math.sin(t*p.sw+p.ph)*p.am)%(W+60))+W+60)%(W+60))-30;
-  const sc=p.sz/Math.max(im.width,im.height),sx=.4+.6*Math.abs(Math.cos(t*p.fl+p.ph));
-  g.save();g.globalAlpha=p.a;g.translate(x,y);g.rotate(p.rot+p.vr*t);g.scale(sx,1);g.drawImage(im,-im.width*sc/2,-im.height*sc/2,im.width*sc,im.height*sc);g.restore();}
- g.setTransform(d,0,0,d,0,0);for(const e of G){if(e.k==='voile')continue;const bond=e.k==='rebonds';
-  for(let i=0;i<e.n;i++){const c=t*(bond?1.5:1.9)+R(i,1),q=c-Math.floor(c),n=Math.floor(c),x=R(i,n+2)*W,y=H*(.16+.83*R(i,n+7));
-   if(bond){const dx=(R(i,n+3)-.5)*34,hh=10+R(i,n+4)*16;g.globalAlpha=(1-q)*.95;g.fillStyle='#eef6ff';g.beginPath();g.arc(x+dx*q,y-hh*4*q*(1-q),1.4+R(i,5)*1.9,0,6.283);g.fill();}
-   else{g.globalAlpha=(1-q)*.75;g.strokeStyle='#d8ecff';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,2+q*11,(2+q*11)*.34,0,0,6.283);g.stroke();
-    if(q<.45){g.fillStyle='#e8f4ff';for(const k of[-1,1]){g.beginPath();g.arc(x+k*q*16,y-q*(1-q*2)*30,1.1,0,6.283);g.fill();}}}}}
- g.globalAlpha=1;if(g2&&c2.width){g2.clearRect(0,0,c2.width,c2.height);g2.drawImage(cv,0,0);}}
-function R(i,k){const x=Math.sin((i+1)*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);}`;
-let FXWU1022 = '';
-function fxPeutFil1022() {
-  try {
-    return !!(window.Worker && window.OffscreenCanvas && HTMLCanvasElement.prototype.transferControlToOffscreen && window.createImageBitmap);
-  } catch (e) {
-    return false;
-  }
+function mtDiv1031(parent, cls, css) {
+  const e = document.createElement('div');
+  e.className = cls;
+  if (css) e.style.cssText = css;
+  parent.appendChild(e);
+  return e;
 }
-/* taille : lue une fois, ensuite donnée par le ResizeObserver (aucune mise en page forcée) */
-function fxSize1022() {
-  const S = FXS1022,
-    c = S.cv;
-  if (!c) return false;
-  if (!S.cw || !S.ch) {
-    S.cw = c.clientWidth;
-    S.ch = c.clientHeight;
-  }
-  const w = Math.round(S.cw),
-    h = Math.round(S.ch);
-  if (!w || !h) return false;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.25); // particules douces : pas besoin de la pleine définition
-  if (w !== S.W || h !== S.H || dpr !== S.dpr) {
-    S.W = w;
-    S.H = h;
-    S.dpr = dpr;
-    if (S.wk) S.wk.postMessage({ type: 'size', w, h, dpr });
-    else {
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
-      S.L.forEach(l => (l.pat = null));
-    }
-    S.fait = '';
-  }
-  return true;
-}
-/* image fixe, dessinée par le fil principal une seule fois */
-function fxDraw1022() {
-  const S = FXS1022,
-    c = S.cv,
-    g = c.getContext('2d'),
-    t = 7,
-    d = S.dpr;
-  let ok = true;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, c.width, c.height);
-  S.L.forEach(l => {
-    const o = fxImg1022(l.k);
-    if (!o.ok) {
-      ok = false;
-      return;
-    }
-    if (!l.pat) l.pat = g.createPattern(o.im, 'repeat');
-    const k = l.s / o.im.width,
-      sw = l.sway ? Math.sin(t * 0.7 + (l.s % 7)) * l.sway : 0;
-    const tx = ((((l.vx * t + sw) % l.s) + l.s) % l.s) - l.s,
-      ty = ((((l.vy * t) % l.s) + l.s) % l.s) - l.s;
-    g.setTransform(d * k, 0, 0, d * k, d * tx, d * ty);
-    g.globalAlpha = l.a * (l.tw ? 0.72 + 0.28 * Math.sin(t * 1.3 * l.tw) : 1);
-    g.fillStyle = l.pat;
-    g.fillRect(-tx / k, -ty / k, S.W / k, S.H / k);
+/* D = fxDef1022(wx, se) ; fixe = sans mouvement ; devant = seulement la couche la plus proche */
+function mtBatir1031(box, D, fixe, devant) {
+  box.textContent = '';
+  const anim = (e, k, o) => {
+    if (!fixe && e.animate) e.animate(k, Object.assign({ iterations: Infinity, easing: 'linear' }, o));
+  };
+  const R = mtAlea1031;
+  if (!devant) for (const g of D.G || []) if (g.k === 'voile') mtDiv1031(box, 'mt-v', `background:rgba(${g.c},${g.a})`);
+  const L = devant ? D.L.slice(-1) : D.L;
+  L.forEach((l, i) => {
+    const s = Math.round(l.s * 0.8),
+      vx = l.vx * 0.8,
+      vy = l.vy * 0.8,
+      dx = vx ? Math.sign(vx) * s : 0,
+      dy = vy ? Math.sign(vy) * s : 0;
+    const o = mtDiv1031(box, 'mt-o', `opacity:${l.a}`);
+    if (l.tw) anim(o, [{ opacity: l.a * 0.5 }, { opacity: l.a }], { duration: 2400 / l.tw, direction: 'alternate', easing: 'ease-in-out', delay: -900 * i });
+    const w = mtDiv1031(o, 'mt-s');
+    if (l.sway) anim(w, [{ transform: `translate3d(${-l.sway}px,0,0)` }, { transform: `translate3d(${l.sway}px,0,0)` }], { duration: 3600 + i * 900, direction: 'alternate', easing: 'ease-in-out' });
+    const marge = l.sway ? l.sway : 0;
+    const x = mtDiv1031(w, 'mt-x', `top:${dy > 0 ? -s : 0}px;bottom:${dy < 0 ? -s : 0}px;left:${(dx > 0 ? -s : 0) - marge}px;right:${(dx < 0 ? -s : 0) - marge}px`);
+    if (dx) anim(x, [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${dx}px,0,0)` }], { duration: (s / Math.abs(vx)) * 1000 });
+    const y = mtDiv1031(x, 'mt-y ' + mtClasse1031(l.k), `background-size:${s}px ${s}px`);
+    if (dy) anim(y, [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(0,${dy}px,0)` }], { duration: (s / Math.abs(vy)) * 1000 });
   });
-  g.setTransform(d, 0, 0, d, 0, 0);
-  S.P.forEach(p => {
-    const o = fxImg1022(p.img);
-    if (!o.ok) {
-      ok = false;
-      return;
-    }
-    const W = S.W,
-      H = S.H;
-    const y = ((p.v * (H + 70) + p.vy * t) % (H + 70)) - 35,
-      x = ((((p.u * (W + 60) + (p.vx || 0) * t + Math.sin(t * p.sw + p.ph) * p.am) % (W + 60)) + W + 60) % (W + 60)) - 30;
-    const sc = p.sz / Math.max(o.im.width, o.im.height),
-      sx = 0.4 + 0.6 * Math.abs(Math.cos(t * p.fl + p.ph));
-    g.save();
-    g.globalAlpha = p.a;
-    g.translate(x, y);
-    g.rotate(p.rot + p.vr * t);
-    g.scale(sx, 1);
-    g.drawImage(o.im, (-o.im.width * sc) / 2, (-o.im.height * sc) / 2, o.im.width * sc, o.im.height * sc);
-    g.restore();
+  /* pétales et feuilles */
+  D.P.filter((p, i) => !devant || i % 3 === 0).forEach((p, i) => {
+    const t = (900 / p.vy) * 1000,
+      v = R(i, 11);
+    const w = mtDiv1031(box, 'mt-p', `left:${(p.u * 125).toFixed(1)}%`);
+    anim(w, [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${Math.round((p.vx || 0) * (t / 1000))}px,100%,0)` }], { duration: t, delay: -v * t });
+    if (fixe) w.style.transform = `translate3d(0,${(p.v * 100).toFixed(0)}%,0)`;
+    const im = mtDiv1031(w, 'mt-i ' + mtClasse1031(p.img), `width:${Math.round(p.sz)}px;height:${Math.round(p.sz)}px;opacity:${p.a || 1}`);
+    const am = Math.round(p.am);
+    anim(im, [{ transform: `translate3d(${-am}px,0,0) rotate(${(p.rot * 57).toFixed(0)}deg) scaleX(1)` }, { transform: `translate3d(${am}px,0,0) rotate(${(p.rot * 57 + p.vr * 150).toFixed(0)}deg) scaleX(.45)` }], { duration: 1400 + R(i, 12) * 1800, direction: 'alternate', easing: 'ease-in-out' });
   });
-  g.globalAlpha = 1;
-  return ok;
-}
-function fxFixe1022() {
-  const S = FXS1022;
-  S.raf = 0;
-  if (!S.cv || !S.cv.isConnected || S.wk) return;
-  const k = S.key + '|' + S.W + 'x' + S.H;
-  if (S.fait === k && S.W) return;
-  if (fxSize1022() && fxDraw1022()) S.fait = S.key + '|' + S.W + 'x' + S.H;
-  else S.raf = setTimeout(fxFixe1022, 120); // images encore en chargement
-}
-/* animation : marche seulement Accueil visible, onglet actif et affiche de lancement refermée */
-function fxRun1022() {
-  const S = FXS1022;
-  if (!S.wk) return;
-  const on = !!(S.vis && !document.hidden && !document.getElementById('resonance-launch') && S.cv && S.cv.isConnected);
-  if (on !== S.on) {
-    S.on = on;
-    S.wk.postMessage({ type: 'run', on, iv: PREF.fl960 ? 48 : 30 });
-  }
-  if (!on && document.getElementById('resonance-launch')) {
-    clearTimeout(S.tl);
-    S.tl = setTimeout(fxRun1022, 700);
-  }
-}
-/* envoie la scène (images prêtes) au fil d'animation */
-function fxScene1022() {
-  const S = FXS1022,
-    n = ++S.scene;
-  const tout = [...S.L.map(l => l.k), ...S.P.map(p => p.img)];
-  Promise.all(
-    tout.map(
-      u =>
-        new Promise(r => {
-          const o = fxImg1022(u);
-          if (o.ok) return r(o.im);
-          o.im.addEventListener('load', () => r(o.im), { once: true });
-          o.im.addEventListener('error', () => r(null), { once: true });
-        })
-    )
-  )
-    .then(ims => Promise.all(ims.map(im => (im ? createImageBitmap(im) : null))))
-    .then(bm => {
-      if (n !== S.scene || !S.wk) return bm.forEach(b => b && b.close && b.close());
-      let i = 0;
-      const L = S.L.map(l => ({ s: l.s, vx: l.vx, vy: l.vy, a: l.a, sway: l.sway || 0, tw: l.tw || 0, img: bm[i++] })).filter(l => l.img);
-      const P = S.P.map(p => Object.assign({}, p, { img: bm[i++] })).filter(p => p.img);
-      S.wk.postMessage({ type: 'scene', L, P, G: S.G || [] }, [...L.map(l => l.img), ...P.map(p => p.img)]);
-    })
-    .catch(() => {});
-}
-function fxOff1022() {
-  const S = FXS1022;
-  document.querySelectorAll('.hv428.fxon1022').forEach(e => e.classList.remove('fxon1022'));
-  document.querySelectorAll('canvas.fx1022,.fx1022-sun').forEach(e => e.remove());
-  if (S.io) S.io.disconnect();
-  if (S.ro) S.ro.disconnect();
-  if (S.wk) S.wk.terminate();
-  clearTimeout(S.raf);
-  clearTimeout(S.tl);
-  S.wk = null;
-  S.on = false;
-  S.raf = 0;
-  S.cv = S.sun = null;
-  S.key = S.fait = '';
-  S.vis = false;
-}
-function fx1022() {
-  const S = FXS1022;
-  const hv = document.querySelector('#accueil .v4-hero .hv428');
-  const H = document.documentElement;
-  if (!hv || PREF.im448 === 0) {
-    if (S.cv || document.querySelector('canvas.fx1022')) fxOff1022();
-    return;
-  }
-  /* mode fluide, calme ou mouvements réduits : la météo reste visible, en image fixe */
-  /* v10.31 : le mode fluide garde la météo en mouvement (fil séparé, cadence réduite) */
-  const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
-  const fixe = !!(RM || calme || H.classList.contains('a11y-rm') || !fxPeutFil1022());
-  const wx = meteoJour417() || '',
-    se = saison450(),
-    key = wx + '|' + se + '|' + TOD;
-  let cv = hv.querySelector('canvas.fx1022'),
-    sun = hv.querySelector('.fx1022-sun');
-  /* v10.28 : l’Accueil redessine son bandeau à chaque visite ; on y replace le même canevas
-     (le fil d’animation et ses images restent en vie) au lieu d’en recréer un */
-  if (!cv && S.cv && !S.cv.isConnected && S.fixe === fixe) {
-    cv = S.cv;
-    hv.appendChild(cv);
-  }
-  hv.classList.add('fxon1022');
-  /* changer de mode (fixe ↔ animé) demande un nouveau canevas */
-  if (cv && S.cv === cv && fixe !== S.fixe) {
-    fxOff1022();
-    hv.classList.add('fxon1022');
-    cv = null;
-    sun = hv.querySelector('.fx1022-sun');
-  }
-  if (!cv) {
-    cv = document.createElement('canvas');
-    cv.className = 'fx1022';
-    cv.setAttribute('aria-hidden', 'true');
-    hv.appendChild(cv);
-  }
-  if (wx === 'soleil') {
-    if (!sun) {
-      sun = document.createElement('span');
-      sun.className = 'fx1022-sun';
-      sun.style.backgroundImage = `url("${FXA1022.wx_soleil}")`;
-      hv.appendChild(sun);
-    }
-  } else if (sun) sun.remove();
-  if (S.cv !== cv) {
-    if (S.io) S.io.disconnect();
-    if (S.ro) S.ro.disconnect();
-    if (S.wk) S.wk.terminate();
-    S.wk = null;
-    S.on = false;
-    S.cv = cv;
-    S.fixe = fixe;
-    S.W = S.H = S.cw = S.ch = 0;
-    S.key = S.fait = '';
-    if (!fixe) {
-      try {
-        if (!FXWU1022) FXWU1022 = URL.createObjectURL(new Blob([FXW1022], { type: 'text/javascript' }));
-        const oc = cv.transferControlToOffscreen();
-        S.wk = new Worker(FXWU1022);
-        S.wk.onerror = () => {
-          /* fil indisponible sur cet appareil : on repasse en image fixe */
-          fxPeutFil1022 = () => false;
-          fxOff1022();
-          setTimeout(fx1022, 50);
-        };
-        S.wk.postMessage({ type: 'init', canvas: oc }, [oc]);
-      } catch (e) {
-        fxPeutFil1022 = () => false;
-        S.wk = null;
-        S.fixe = true;
-        cv.remove();
-        S.cv = null;
-        return fx1022();
+  /* éclaboussures et grêlons qui rebondissent */
+  if (!devant && !fixe)
+    for (const g of D.G || []) {
+      if (g.k === 'voile') continue;
+      const bond = g.k === 'rebonds';
+      for (let i = 0; i < Math.round(g.n * 0.55); i++) {
+        const e = mtDiv1031(box, bond ? 'mt-g' : 'mt-e', `left:${(R(i, 2) * 98).toFixed(1)}%;top:${(16 + R(i, 7) * 82).toFixed(1)}%`);
+        const dur = bond ? 560 + R(i, 3) * 300 : 480 + R(i, 3) * 260;
+        const dx = Math.round((R(i, 4) - 0.5) * 34),
+          hh = Math.round(10 + R(i, 5) * 16);
+        anim(
+          e,
+          bond
+            ? [{ transform: 'translate3d(0,0,0)', opacity: 0.95 }, { transform: `translate3d(${dx / 2}px,${-hh}px,0)`, opacity: 0.7, offset: 0.5 }, { transform: `translate3d(${dx}px,0,0)`, opacity: 0 }]
+            : [{ transform: 'scale(.25)', opacity: 0.85 }, { transform: 'scale(1.7)', opacity: 0 }],
+          { duration: dur, delay: -R(i, 6) * dur, easing: 'ease-out' }
+        );
       }
     }
-    try {
-      S.io = new IntersectionObserver(
-        es => {
-          S.vis = es[es.length - 1].isIntersecting;
-          if (S.wk) fxRun1022();
-          else if (S.vis) fxFixe1022();
-        },
-        { threshold: 0.01 }
-      );
-      S.io.observe(cv);
-      S.ro = new ResizeObserver(es => {
-        const r = es[es.length - 1].contentRect;
-        S.cw = r.width;
-        S.ch = r.height;
-        fxSize1022();
-        if (!S.wk && S.vis) fxFixe1022();
-      });
-      S.ro.observe(cv);
-    } catch (e) {
-      S.vis = true;
-    }
-  }
-  if (S.key !== key) {
-    S.key = key;
-    const D = fxDef1022(wx, se);
-    S.L = D.L;
-    S.P = D.P;
-    S.G = D.G;
-    S.L.forEach(l => fxImg1022(l.k));
-    S.P.forEach(p => fxImg1022(p.img));
-    S.fait = '';
-    if (S.wk) {
-      fxSize1022();
-      fxScene1022();
-    }
-  }
-  if (S.wk) fxRun1022();
-  else if (S.vis) fxFixe1022();
 }
-document.addEventListener('visibilitychange', () => {
-  try {
-    fxRun1022();
-  } catch (e) {}
-});
+function mtSoleil1031(box) {
+  const e = mtDiv1031(box, 'mt-r ' + mtClasse1031(FXA1022.wx_soleil));
+  return e;
+}
+const FXS1031 = { el: null };
+function fxOff1022() {
+  document.querySelectorAll('.hv428.fxon1022').forEach(e => e.classList.remove('fxon1022'));
+  document.querySelectorAll('.hv428>.mt1031').forEach(e => e.remove());
+  FXS1031.el = null;
+}
+function fx1022() {
+  const hv = document.querySelector('#accueil .v4-hero .hv428');
+  const H = document.documentElement;
+  if (!hv || PREF.im448 === 0) return fxOff1022();
+  const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
+  const fixe = !!(RM || calme || H.classList.contains('a11y-rm'));
+  const wx = meteoJour417() || '',
+    se = saison450(),
+    key = wx + '|' + se + '|' + TOD + '|' + fixe;
+  let el = hv.querySelector(':scope>.mt1031') || FXS1031.el;
+  if (!el || el.dataset.k !== key) {
+    if (el) el.remove();
+    el = document.createElement('div');
+    el.className = 'mt1031';
+    el.setAttribute('aria-hidden', 'true');
+    el.dataset.k = key;
+    mtBatir1031(el, fxDef1022(wx, se), fixe, false);
+    if (wx === 'soleil') mtSoleil1031(el);
+  }
+  FXS1031.el = el;
+  if (el.parentNode !== hv) hv.appendChild(el);
+  hv.classList.add('fxon1022');
+}
 try {
   const vivant450_1022 = vivant450;
   vivant450 = function () {
@@ -81250,66 +81057,59 @@ try {
 } catch (e) {}
 
 /* ==== v10.31 : arène vivante — météo ou saison en mouvement derrière les cases, cases fixes animées ==== */
-const AR1031 = { box: null, bg: null, cv: null, av: null, sun: null, wk: null, key: '', on: false, taille: '', n: 0 };
+const AR1031 = { box: null, bg: null, mt: null, av: null, key: '', taille: '' };
 function arOff1031() {
   const S = AR1031;
-  if (S.wk) S.wk.terminate();
   if (S.box) S.box.remove();
   if (S.av) S.av.remove();
-  S.box = S.bg = S.cv = S.av = S.sun = S.wk = null;
+  S.box = S.bg = S.mt = S.av = null;
   S.key = S.taille = '';
-  S.on = false;
   const bd = document.getElementById('bBoard');
   if (bd) bd.classList.remove('ar1031on');
-}
-function arPause1031() {
-  const S = AR1031;
-  if (S.wk && S.on) {
-    S.on = false;
-    S.wk.postMessage({ type: 'run', on: false });
-  }
 }
 function ar1031() {
   try {
     const bd = document.getElementById('bBoard'),
-      H = document.documentElement;
+      H = document.documentElement,
+      S = AR1031;
     const img = bd && bd.querySelector('#bSvg image.pv471');
-    const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
-    if (!img || !B || B.over || PREF.im448 === 0 || RM || calme || H.classList.contains('a11y-rm') || !fxPeutFil1022()) return AR1031.box ? arOff1031() : undefined;
+    if (!img || !B || B.over || PREF.im448 === 0) return S.box ? arOff1031() : undefined;
     const r = img.getBoundingClientRect();
-    if (document.hidden || !r.width || !r.height) return arPause1031();
+    if (document.hidden || !r.width || !r.height) return;
     const wx = B.wx && { pluie: 1, soleil: 1, sable: 1, grele: 1 }[B.wx.k] ? B.wx.k : '';
     const se = wx ? '' : saison450(); // sans météo de combat : seule la saison, pour ne pas faire croire à une pluie en jeu
-    if (!wx && !se) return AR1031.box ? arOff1031() : undefined;
-    const S = AR1031;
+    if (!wx && !se) return S.box ? arOff1031() : undefined;
+    const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
+    const fixe = !!(RM || calme || H.classList.contains('a11y-rm'));
     if (S.box && S.box.parentNode && S.box.parentNode !== bd) arOff1031();
     if (!S.box) {
       S.box = document.createElement('div');
       S.box.className = 'ar1031';
       S.box.setAttribute('aria-hidden', 'true');
-      S.bg = document.createElement('img');
-      S.bg.alt = '';
-      S.bg.onload = () => {
-        const b = document.getElementById('bBoard');
-        if (b && S.box) b.classList.add('ar1031on');
-      };
-      S.cv = document.createElement('canvas');
-      S.box.append(S.bg, S.cv);
-      if (!FXWU1022) FXWU1022 = URL.createObjectURL(new Blob([FXW1022], { type: 'text/javascript' }));
-      const oc = S.cv.transferControlToOffscreen();
-      S.av = document.createElement('canvas'); // les mêmes particules, très légères, devant les cases
-      S.av.className = 'av1031';
+      S.bg = document.createElement('div'); // pas de balise img : le jeu masque les images qu’il juge en défaut
+      S.bg.className = 'fond1031';
+      S.mt = document.createElement('div');
+      S.mt.className = 'mt1031';
+      S.box.append(S.bg, S.mt);
+      S.av = document.createElement('div'); // la couche la plus proche, très légère, devant les cases
+      S.av.className = 'av1031 mt1031';
       S.av.setAttribute('aria-hidden', 'true');
-      const od = S.av.transferControlToOffscreen();
-      S.wk = new Worker(FXWU1022);
-      S.wk.postMessage({ type: 'init', canvas: oc, devant: od }, [oc, od]);
     }
     if (!S.box.isConnected) bd.insertBefore(S.box, bd.firstChild);
     if (!S.av.isConnected) bd.appendChild(S.av);
     const href = img.getAttribute('href') || img.getAttribute('xlink:href') || '';
-    if (S.bg.getAttribute('src') !== href) S.bg.src = href;
-    else if (S.bg.complete && S.bg.naturalWidth) bd.classList.add('ar1031on');
-    /* la boîte suit exactement l’image d’arène (zoom compris) */
+    if (S.bg.dataset.src !== href) {
+      S.bg.dataset.src = href;
+      const pre = new Image();
+      pre.onload = () => {
+        const b = document.getElementById('bBoard');
+        if (!b || !S.bg || S.bg.dataset.src !== href) return;
+        S.bg.style.backgroundImage = `url("${href}")`;
+        b.classList.add('ar1031on'); // le décor d’origine n’est masqué qu’une fois sa copie prête
+      };
+      pre.src = href;
+    } else if (S.bg.style.backgroundImage) bd.classList.add('ar1031on');
+    /* les boîtes suivent exactement l’image d’arène (zoom compris) */
     const b = bd.getBoundingClientRect(),
       k = bd.offsetWidth ? b.width / bd.offsetWidth : 1;
     const g = [(r.left - b.left) / k - bd.clientLeft, (r.top - b.top) / k - bd.clientTop, r.width / k, r.height / k].map(v => Math.round(v * 2) / 2);
@@ -81317,55 +81117,20 @@ function ar1031() {
     if (t !== S.taille) {
       S.taille = t;
       for (const e of [S.box, S.av]) Object.assign(e.style, { left: g[0] + 'px', top: g[1] + 'px', width: g[2] + 'px', height: g[3] + 'px' });
-      S.wk.postMessage({ type: 'size', w: Math.round(g[2]), h: Math.round(g[3]), dpr: Math.min(window.devicePixelRatio || 1, 1.25) });
     }
-    const key = wx + '|' + se + '|' + TOD;
+    const key = wx + '|' + se + '|' + TOD + '|' + fixe;
     if (key !== S.key) {
       S.key = key;
-      if (wx === 'soleil') {
-        S.sun = S.sun || document.createElement('span');
-        S.sun.className = 'sun1031';
-        S.sun.style.backgroundImage = `url("${FXA1022.wx_soleil}")`;
-        S.box.appendChild(S.sun);
-      } else if (S.sun) {
-        S.sun.remove();
-        S.sun = null;
-      }
-      const D = fxDef1022(wx, se),
-        n = ++S.n,
-        wk = S.wk;
-      const src = [...D.L.map(l => l.k), ...D.P.map(p => p.img)];
-      Promise.all(
-        src.map(
-          u =>
-            new Promise(ok => {
-              const o = fxImg1022(u);
-              if (o.ok) return ok(o.im);
-              o.im.addEventListener('load', () => ok(o.im), { once: true });
-              o.im.addEventListener('error', () => ok(null), { once: true });
-            })
-        )
-      )
-        .then(ims => Promise.all(ims.map(im => (im ? createImageBitmap(im) : null))))
-        .then(bm => {
-          if (n !== S.n || S.wk !== wk) return bm.forEach(x => x && x.close());
-          let i = 0;
-          const L = D.L.map(l => ({ s: l.s, vx: l.vx, vy: l.vy, a: l.a, sway: l.sway || 0, tw: l.tw || 0, img: bm[i++] })).filter(l => l.img);
-          const P = D.P.map(p => Object.assign({}, p, { img: bm[i++] })).filter(p => p.img);
-          wk.postMessage({ type: 'scene', L, P, G: D.G || [] }, [...L.map(l => l.img), ...P.map(p => p.img)]);
-        })
-        .catch(() => {});
-    }
-    if (!S.on) {
-      S.on = true;
-      S.wk.postMessage({ type: 'run', on: true, iv: PREF.fl960 ? 55 : 36 });
+      const D = fxDef1022(wx, se);
+      mtBatir1031(S.mt, D, fixe, false);
+      mtBatir1031(S.av, D, fixe, true);
+      if (wx === 'soleil') mtSoleil1031(S.mt);
     }
   } catch (e) {
     arOff1031();
   }
 }
 setInterval(ar1031, 350);
-document.addEventListener('visibilitychange', () => (document.hidden ? arPause1031() : ar1031()));
 
 /* cases jusque-là immobiles : eau, boue, lave, hautes herbes, relief, brume, ombre, prisme, tombe */
 const dessinTactique0_1031 = dessinTactique;
@@ -84871,17 +84636,9 @@ html.a11y-rm #bSvg .brume1028,html.a11y-rm #bSvg .brl1028,html.a11y-rm #bSvg .ri
 #mx.mx .rh,#mx.mx .corner{position:sticky;left:0;z-index:2;min-width:0;background:#2a1c0d;box-shadow:-18px 0 0 #2a1c0d;padding-left:4px}
 #mx.mx .corner{color:#cdbb96;font-size:9.5px;align-self:stretch;display:flex;align-items:flex-end}
 
-/* v10.31 : rayons de soleil vivants, aussi en mode fluide (transformation peu coûteuse) */
-html body #accueil .v4-hero .hv428>.fx1022-sun{mix-blend-mode:screen;transform-origin:0 0;animation:fxs1031 5s ease-in-out infinite alternate}
-html.fl960.pk-calme:not(.a11y-rm) body #accueil .v4-hero .hv428>.fx1022-sun{animation:fxs1031 5s ease-in-out infinite alternate!important}
-html.a11y-rm body #accueil .v4-hero .hv428>.fx1022-sun{animation:none!important}
-@keyframes fxs1031{from{opacity:.55;transform:scale(1.02) rotate(-2deg)}to{opacity:1;transform:scale(1.1) rotate(2.5deg)}}
-@media (prefers-reduced-motion:reduce){html body #accueil .v4-hero .hv428>.fx1022-sun{animation:none!important}}
-
 /* v10.31 : arène vivante (météo derrière les cases) */
 html body #bBoard>.ar1031{position:absolute;z-index:0;pointer-events:none;overflow:hidden;margin:0}
-html body #bBoard>.ar1031>img,html body #bBoard>.ar1031>canvas,html body #bBoard>.ar1031>.sun1031{position:absolute;inset:0;width:100%;height:100%;margin:0;max-width:none;display:block;object-fit:fill}
-html body #bBoard>.ar1031>.sun1031{background:center/cover no-repeat;mix-blend-mode:screen;transform-origin:0 0;animation:fxs1031 5s ease-in-out infinite alternate}
+html body #bBoard>.ar1031>.fond1031{position:absolute;inset:0;margin:0;background-size:100% 100%;background-repeat:no-repeat}
 html body #bBoard.ar1031on #bSvg image.pv471{opacity:0}
 html body #bBoard.ar1031on>.wx850{display:none!important}
 /* cases animées */
@@ -84898,8 +84655,23 @@ html body #bBoard.ar1031on>.wx850{display:none!important}
 #bSvg path.wv{animation:vag1031 3s ease-in-out infinite alternate}
 @keyframes vag1031{from{transform:translateX(-1.8px)}to{transform:translateX(1.8px)}}
 html.pk-calme #bSvg .v31,html.pk-calme #bSvg image.bu790,html.pk-calme #bSvg path.wv,html.a11y-rm #bSvg .v31,html.a11y-rm #bSvg image.bu790,html.a11y-rm #bSvg path.wv{animation:none!important}
-@media (prefers-reduced-motion:reduce){#bSvg .v31,#bSvg image.bu790,#bSvg path.wv,html body #bBoard>.ar1031>.sun1031{animation:none!important}}
-html body #bBoard>.av1031{position:absolute;z-index:2;pointer-events:none;margin:0;max-width:none;opacity:.42;mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){#bSvg .v31,#bSvg image.bu790,#bSvg path.wv{animation:none!important}}
+html body #bBoard>.av1031{z-index:2;opacity:.34}
+
+/* v10.32 : météo sans canvas */
+html body .mt1031{position:absolute;inset:0;overflow:hidden;pointer-events:none;margin:0}
+html body #bBoard>.mt1031{inset:auto}
+.mt1031 .mt-v,.mt1031 .mt-o,.mt1031 .mt-s{position:absolute;inset:0;margin:0}
+.mt1031 .mt-x{position:absolute;margin:0;will-change:transform}
+.mt1031 .mt-y{position:absolute;inset:0;margin:0;background-repeat:repeat;will-change:transform;backface-visibility:hidden}
+.mt1031 .mt-p{position:absolute;top:-60px;height:calc(100% + 60px);width:0;margin:0;will-change:transform}
+.mt1031 .mt-i{position:absolute;top:0;left:0;margin:0;background-position:center;background-size:contain;background-repeat:no-repeat}
+.mt1031 .mt-e{position:absolute;width:22px;height:8px;margin:0;border:1.3px solid #d8ecff;border-radius:50%;opacity:0}
+.mt1031 .mt-g{position:absolute;width:5px;height:5px;margin:0;border-radius:50%;background:#eef6ff;opacity:0}
+.mt1031 .mt-r{position:absolute;inset:0;margin:0;background-position:center;background-size:cover;background-repeat:no-repeat;transform-origin:0 0;animation:fxs1031 5s ease-in-out infinite alternate}
+html.a11y-rm .mt1031 .mt-r{animation:none}
+@media (prefers-reduced-motion:reduce){.mt1031 .mt-r{animation:none}}
+@keyframes fxs1031{from{opacity:.55;transform:scale(1.02) rotate(-2deg)}to{opacity:1;transform:scale(1.1) rotate(2.5deg)}}
 </style>
 </body>
 </html>
