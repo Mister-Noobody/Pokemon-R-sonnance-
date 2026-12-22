@@ -8327,7 +8327,7 @@ html body #accueil .v4-hero[data-reg=sinnoh] .hv428-bg{filter:saturate(1.15) hue
 </section>
 
   </div></main>
-  <footer class="foot"><div class="wrap"><span>Pokémon Résonance · fangame non officiel · v10.30</span><span>Pokémon © Nintendo · Creatures Inc. · GAME FREAK · fangame sans affiliation</span></div></footer>
+  <footer class="foot"><div class="wrap"><span>Pokémon Résonance · fangame non officiel · v10.31</span><span>Pokémon © Nintendo · Creatures Inc. · GAME FREAK · fangame sans affiliation</span></div></footer>
  </div>
 
  <nav class="bnav" aria-label="Navigation">
@@ -78439,50 +78439,73 @@ const FXS1022 = { cv: null, sun: null, raf: 0, t: 7, L: [], P: [], key: '', vis:
 function fxDef1022(wx, se) {  // se : saison
   const A = FXA1022,
     L = [],
-    P = [];
-  const mix = wx === 'pluie' ? 0.55 : 1; // sous la pluie, la saison reste discrète
-  const td = TOD === 'nuit' ? 1 : TOD === 'matin' ? 0.7 : 0.4; // les lucioles brillent surtout la nuit
-  // la tempête de sable et la grêle couvrent tout ; la pluie ne se mélange ni à la neige ni aux lucioles
-  if (wx === 'sable' || wx === 'grele' || (wx === 'pluie' && (se === 'hiver' || se === 'ete'))) se = '';
-  if (wx === 'pluie') L.push({ k: A.wx_pluie, s: 400, vx: -200, vy: 470, a: 0.75 }, { k: A.wx_pluie, s: 640, vx: -350, vy: 820, a: 0.85 });
-  if (wx === 'grele') L.push({ k: A.wx_grele, s: 430, vx: -45, vy: 430, a: 0.85 }, { k: A.wx_grele, s: 290, vx: -30, vy: 300, a: 0.55 });
-  if (wx === 'sable') L.push({ k: A.wx_sable, s: 560, vx: 150, vy: 5, a: 0.5 }, { k: A.wx_sable, s: 380, vx: 235, vy: -4, a: 0.3 });
-  if (se === 'hiver') L.push({ k: A.wx_neige, s: 480, vx: -8, vy: 34, a: 0.95 * mix, sway: 14 }, { k: A.wx_neige, s: 310, vx: -12, vy: 22, a: 0.65 * mix, sway: 9 });
-  if (se === 'ete') L.push({ k: A.wx_lucioles, s: 520, vx: 7, vy: -9, a: 0.85 * td, tw: 1 }, { k: A.wx_lucioles, s: 340, vx: -5, vy: -6, a: 0.6 * td, tw: 2.3 });
+    P = [],
+    G = []; // v10.31 : effets vivants dessinés image par image (éclaboussures, rebonds, voile de couleur)
+  const td = TOD === 'nuit' ? 1 : TOD === 'matin' ? 0.85 : 0.65; // les lucioles brillent surtout la nuit
+  const mix = wx === 'pluie' ? 0.7 : 1; // saison un peu plus discrète sous la pluie
+  // la tempête de sable et la grêle couvrent tout ; la pluie d’été chasse les lucioles
+  if (wx === 'sable' || wx === 'grele' || (wx === 'pluie' && se === 'ete')) se = '';
+  if (wx === 'pluie') {
+    G.push({ k: 'voile', c: '28,58,104', a: 0.16 });
+    L.push({ k: A.wx_pluie, s: 330, vx: -230, vy: 560, a: 0.8 }, { k: A.wx_pluie, s: 480, vx: -380, vy: 900, a: 1 }, { k: A.wx_pluie, s: 760, vx: -560, vy: 1300, a: 1 });
+    G.push({ k: 'eclats', n: 46 });
+  }
+  if (wx === 'grele') {
+    G.push({ k: 'voile', c: '60,90,130', a: 0.14 });
+    L.push({ k: A.wx_grele, s: 260, vx: -45, vy: 330, a: 0.75 }, { k: A.wx_grele, s: 400, vx: -80, vy: 600, a: 1 }, { k: A.wx_grele, s: 620, vx: -130, vy: 930, a: 1 });
+    G.push({ k: 'rebonds', n: 30 });
+  }
+  if (wx === 'sable') {
+    G.push({ k: 'voile', c: '196,142,62', a: 0.17 });
+    L.push({ k: A.wx_sable, s: 620, vx: 130, vy: 6, a: 0.75, tw: 0.8 }, { k: A.wx_sable, s: 430, vx: 270, vy: -8, a: 0.6, tw: 1.7 }, { k: A.wx_sable, s: 300, vx: 420, vy: 14, a: 0.4, tw: 2.6 });
+  }
+  if (se === 'hiver') {
+    const m = wx === 'pluie' ? 0.8 : 1; // neige fondue les jours de pluie
+    L.push({ k: A.wx_neige, s: 300, vx: -10, vy: 30, a: 0.8 * m, sway: 9 }, { k: A.wx_neige, s: 460, vx: -14, vy: 58, a: 1 * m, sway: 18 }, { k: A.wx_neige, s: 700, vx: -20, vy: 96, a: 1 * m, sway: 30 });
+  }
+  if (se === 'ete') L.push({ k: A.wx_lucioles, s: 520, vx: 14, vy: -18, a: 1 * td, tw: 1, sway: 16 }, { k: A.wx_lucioles, s: 340, vx: -11, vy: -12, a: 0.85 * td, tw: 2.3, sway: 10 });
+  if (wx === 'soleil') L.push({ k: A.wx_lucioles, s: 300, vx: 9, vy: -11, a: 0.35, tw: 1.6, sway: 12 }); // poussières dans les rayons
   const spr = se === 'printemps' ? A.petales : se === 'automne' ? A.feuilles : null;
   if (spr) {
-    const n = se === 'printemps' ? 13 : 11;
+    const n = se === 'printemps' ? 26 : 22;
     for (let i = 0; i < n; i++) {
       const r = k => {
         const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
-      P.push({ img: spr[i % spr.length], u: r(1), v: r(2), sz: (se === 'printemps' ? 15 : 19) + r(3) * 15, vy: 26 + r(4) * 34, sw: 0.5 + r(5) * 0.9, am: 10 + r(6) * 22, ph: r(7) * 6.28, rot: r(8) * 6.28, vr: (r(9) - 0.5) * 1.6, fl: 0.8 + r(10) * 1.6, a: (0.62 + r(11) * 0.3) * mix });
+      P.push({ img: spr[i % spr.length], u: r(1), v: r(2), sz: (se === 'printemps' ? 17 : 22) + r(3) * 18, vy: 34 + r(4) * 52, vx: -16 - r(3) * 30, sw: 0.5 + r(5) * 0.9, am: 10 + r(6) * 22, ph: r(7) * 6.28, rot: r(8) * 6.28, vr: (r(9) - 0.5) * 1.6, fl: 0.8 + r(10) * 1.6, a: (0.62 + r(11) * 0.3) * mix });
     }
   }
-  return { L, P };
+  return { L, P, G };
 }
 /* ---------- moteur : animation dans un fil séparé (OffscreenCanvas), image fixe sinon ----------
    Le fil principal ne dessine rien pendant l'animation : l'interface reste libre pour les touchers.
    Mode fluide, calme, mouvements réduits ou appareil sans OffscreenCanvas : une seule image fixe. */
-const FXW1022 = `let cv=null,g=null,L=[],P=[],W=0,H=0,d=1,on=false,t=7,last=0,raf=0;
+const FXW1022 = `let cv=null,g=null,L=[],P=[],G=[],W=0,H=0,d=1,on=false,t=7,last=0,raf=0,iv=30,c2=null,g2=null;
 const RA=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),40);
 onmessage=e=>{const m=e.data;
- if(m.type==='init'){cv=m.canvas;g=cv.getContext('2d');}
- else if(m.type==='size'){W=m.w;H=m.h;d=m.dpr;if(cv){cv.width=Math.round(W*d);cv.height=Math.round(H*d);}L.forEach(l=>l.pat=null);draw();}
- else if(m.type==='scene'){[...L,...P].forEach(x=>{try{x.img.close()}catch(e){}});L=m.L;P=m.P;t=7;draw();}
- else if(m.type==='run'){on=m.on;if(on&&!raf){last=performance.now();raf=RA(frame);}}
+ if(m.type==='init'){cv=m.canvas;g=cv.getContext('2d');if(m.devant){c2=m.devant;g2=c2.getContext('2d');}}
+ else if(m.type==='size'){W=m.w;H=m.h;d=m.dpr;if(cv){cv.width=Math.round(W*d);cv.height=Math.round(H*d);}if(c2){c2.width=cv.width;c2.height=cv.height;}L.forEach(l=>l.pat=null);draw();}
+ else if(m.type==='scene'){[...L,...P].forEach(x=>{try{x.img.close()}catch(e){}});L=m.L;P=m.P;G=m.G||[];t=7;draw();}
+ else if(m.type==='run'){on=m.on;iv=m.iv||30;if(on&&!raf){last=performance.now();raf=RA(frame);}}
 };
-function frame(now){raf=0;if(!on)return;raf=RA(frame);if(now-last<38)return;const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;draw();}
+function frame(now){raf=0;if(!on)return;raf=RA(frame);if(now-last<iv)return;const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;draw();}
 function draw(){if(!g||!W||!H)return;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+ g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;for(const e of G)if(e.k==='voile'){g.fillStyle='rgba('+e.c+','+(e.a*(.85+.15*Math.sin(t*.6))).toFixed(3)+')';g.fillRect(0,0,W,H);}
  for(const l of L){const im=l.img;if(!l.pat)l.pat=g.createPattern(im,'repeat');const k=l.s/im.width,sw=l.sway?Math.sin(t*.7+(l.s%7))*l.sway:0;
   const tx=((((l.vx*t+sw)%l.s)+l.s)%l.s)-l.s,ty=((((l.vy*t)%l.s)+l.s)%l.s)-l.s;
   g.setTransform(d*k,0,0,d*k,d*tx,d*ty);g.globalAlpha=l.a*(l.tw?.72+.28*Math.sin(t*1.3*l.tw):1);g.fillStyle=l.pat;g.fillRect(-tx/k,-ty/k,W/k,H/k);}
  g.setTransform(d,0,0,d,0,0);
- for(const p of P){const im=p.img,y=((p.v*(H+70)+p.vy*t)%(H+70))-35,x=((((p.u*(W+60)+Math.sin(t*p.sw+p.ph)*p.am)%(W+60))+W+60)%(W+60))-30;
+ for(const p of P){const im=p.img,y=((p.v*(H+70)+p.vy*t)%(H+70))-35,x=((((p.u*(W+60)+(p.vx||0)*(t+Math.sin(t*.45)*1.6)+Math.sin(t*p.sw+p.ph)*p.am)%(W+60))+W+60)%(W+60))-30;
   const sc=p.sz/Math.max(im.width,im.height),sx=.4+.6*Math.abs(Math.cos(t*p.fl+p.ph));
   g.save();g.globalAlpha=p.a;g.translate(x,y);g.rotate(p.rot+p.vr*t);g.scale(sx,1);g.drawImage(im,-im.width*sc/2,-im.height*sc/2,im.width*sc,im.height*sc);g.restore();}
- g.globalAlpha=1;}`;
+ g.setTransform(d,0,0,d,0,0);for(const e of G){if(e.k==='voile')continue;const bond=e.k==='rebonds';
+  for(let i=0;i<e.n;i++){const c=t*(bond?1.5:1.9)+R(i,1),q=c-Math.floor(c),n=Math.floor(c),x=R(i,n+2)*W,y=H*(.16+.83*R(i,n+7));
+   if(bond){const dx=(R(i,n+3)-.5)*34,hh=10+R(i,n+4)*16;g.globalAlpha=(1-q)*.95;g.fillStyle='#eef6ff';g.beginPath();g.arc(x+dx*q,y-hh*4*q*(1-q),1.4+R(i,5)*1.9,0,6.283);g.fill();}
+   else{g.globalAlpha=(1-q)*.75;g.strokeStyle='#d8ecff';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,2+q*11,(2+q*11)*.34,0,0,6.283);g.stroke();
+    if(q<.45){g.fillStyle='#e8f4ff';for(const k of[-1,1]){g.beginPath();g.arc(x+k*q*16,y-q*(1-q*2)*30,1.1,0,6.283);g.fill();}}}}}
+ g.globalAlpha=1;if(g2&&c2.width){g2.clearRect(0,0,c2.width,c2.height);g2.drawImage(cv,0,0);}}
+function R(i,k){const x=Math.sin((i+1)*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);}`;
 let FXWU1022 = '';
 function fxPeutFil1022() {
   try {
@@ -78554,7 +78577,7 @@ function fxDraw1022() {
     const W = S.W,
       H = S.H;
     const y = ((p.v * (H + 70) + p.vy * t) % (H + 70)) - 35,
-      x = ((((p.u * (W + 60) + Math.sin(t * p.sw + p.ph) * p.am) % (W + 60)) + W + 60) % (W + 60)) - 30;
+      x = ((((p.u * (W + 60) + (p.vx || 0) * t + Math.sin(t * p.sw + p.ph) * p.am) % (W + 60)) + W + 60) % (W + 60)) - 30;
     const sc = p.sz / Math.max(o.im.width, o.im.height),
       sx = 0.4 + 0.6 * Math.abs(Math.cos(t * p.fl + p.ph));
     g.save();
@@ -78584,7 +78607,7 @@ function fxRun1022() {
   const on = !!(S.vis && !document.hidden && !document.getElementById('resonance-launch') && S.cv && S.cv.isConnected);
   if (on !== S.on) {
     S.on = on;
-    S.wk.postMessage({ type: 'run', on });
+    S.wk.postMessage({ type: 'run', on, iv: PREF.fl960 ? 48 : 30 });
   }
   if (!on && document.getElementById('resonance-launch')) {
     clearTimeout(S.tl);
@@ -78613,7 +78636,7 @@ function fxScene1022() {
       let i = 0;
       const L = S.L.map(l => ({ s: l.s, vx: l.vx, vy: l.vy, a: l.a, sway: l.sway || 0, tw: l.tw || 0, img: bm[i++] })).filter(l => l.img);
       const P = S.P.map(p => Object.assign({}, p, { img: bm[i++] })).filter(p => p.img);
-      S.wk.postMessage({ type: 'scene', L, P }, [...L.map(l => l.img), ...P.map(p => p.img)]);
+      S.wk.postMessage({ type: 'scene', L, P, G: S.G || [] }, [...L.map(l => l.img), ...P.map(p => p.img)]);
     })
     .catch(() => {});
 }
@@ -78642,18 +78665,19 @@ function fx1022() {
     return;
   }
   /* mode fluide, calme ou mouvements réduits : la météo reste visible, en image fixe */
-  const fixe = !!(RM || H.classList.contains('fl960') || H.classList.contains('a11y-rm') || H.classList.contains('pk-calme') || PREF.pk472a === 0 || !fxPeutFil1022());
+  /* v10.31 : le mode fluide garde la météo en mouvement (fil séparé, cadence réduite) */
+  const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
+  const fixe = !!(RM || calme || H.classList.contains('a11y-rm') || !fxPeutFil1022());
   const wx = meteoJour417() || '',
     se = saison450(),
     key = wx + '|' + se + '|' + TOD;
-  const ref = hv.querySelector('.hv428-shade');
   let cv = hv.querySelector('canvas.fx1022'),
     sun = hv.querySelector('.fx1022-sun');
   /* v10.28 : l’Accueil redessine son bandeau à chaque visite ; on y replace le même canevas
      (le fil d’animation et ses images restent en vie) au lieu d’en recréer un */
   if (!cv && S.cv && !S.cv.isConnected && S.fixe === fixe) {
     cv = S.cv;
-    hv.insertBefore(cv, ref);
+    hv.appendChild(cv);
   }
   hv.classList.add('fxon1022');
   /* changer de mode (fixe ↔ animé) demande un nouveau canevas */
@@ -78667,14 +78691,14 @@ function fx1022() {
     cv = document.createElement('canvas');
     cv.className = 'fx1022';
     cv.setAttribute('aria-hidden', 'true');
-    hv.insertBefore(cv, ref);
+    hv.appendChild(cv);
   }
   if (wx === 'soleil') {
     if (!sun) {
       sun = document.createElement('span');
       sun.className = 'fx1022-sun';
       sun.style.backgroundImage = `url("${FXA1022.wx_soleil}")`;
-      hv.insertBefore(sun, ref);
+      hv.appendChild(sun);
     }
   } else if (sun) sun.remove();
   if (S.cv !== cv) {
@@ -78735,6 +78759,7 @@ function fx1022() {
     const D = fxDef1022(wx, se);
     S.L = D.L;
     S.P = D.P;
+    S.G = D.G;
     S.L.forEach(l => fxImg1022(l.k));
     S.P.forEach(p => fxImg1022(p.img));
     S.fait = '';
@@ -81224,10 +81249,159 @@ try {
   NEWS416.splice(8);
 } catch (e) {}
 
+/* ==== v10.31 : arène vivante — météo ou saison en mouvement derrière les cases, cases fixes animées ==== */
+const AR1031 = { box: null, bg: null, cv: null, av: null, sun: null, wk: null, key: '', on: false, taille: '', n: 0 };
+function arOff1031() {
+  const S = AR1031;
+  if (S.wk) S.wk.terminate();
+  if (S.box) S.box.remove();
+  if (S.av) S.av.remove();
+  S.box = S.bg = S.cv = S.av = S.sun = S.wk = null;
+  S.key = S.taille = '';
+  S.on = false;
+  const bd = document.getElementById('bBoard');
+  if (bd) bd.classList.remove('ar1031on');
+}
+function arPause1031() {
+  const S = AR1031;
+  if (S.wk && S.on) {
+    S.on = false;
+    S.wk.postMessage({ type: 'run', on: false });
+  }
+}
+function ar1031() {
+  try {
+    const bd = document.getElementById('bBoard'),
+      H = document.documentElement;
+    const img = bd && bd.querySelector('#bSvg image.pv471');
+    const calme = !PREF.fl960 && (H.classList.contains('pk-calme') || PREF.pk472a === 0);
+    if (!img || !B || B.over || PREF.im448 === 0 || RM || calme || H.classList.contains('a11y-rm') || !fxPeutFil1022()) return AR1031.box ? arOff1031() : undefined;
+    const r = img.getBoundingClientRect();
+    if (document.hidden || !r.width || !r.height) return arPause1031();
+    const wx = B.wx && { pluie: 1, soleil: 1, sable: 1, grele: 1 }[B.wx.k] ? B.wx.k : '';
+    const se = wx ? '' : saison450(); // sans météo de combat : seule la saison, pour ne pas faire croire à une pluie en jeu
+    if (!wx && !se) return AR1031.box ? arOff1031() : undefined;
+    const S = AR1031;
+    if (S.box && S.box.parentNode && S.box.parentNode !== bd) arOff1031();
+    if (!S.box) {
+      S.box = document.createElement('div');
+      S.box.className = 'ar1031';
+      S.box.setAttribute('aria-hidden', 'true');
+      S.bg = document.createElement('img');
+      S.bg.alt = '';
+      S.bg.onload = () => {
+        const b = document.getElementById('bBoard');
+        if (b && S.box) b.classList.add('ar1031on');
+      };
+      S.cv = document.createElement('canvas');
+      S.box.append(S.bg, S.cv);
+      if (!FXWU1022) FXWU1022 = URL.createObjectURL(new Blob([FXW1022], { type: 'text/javascript' }));
+      const oc = S.cv.transferControlToOffscreen();
+      S.av = document.createElement('canvas'); // les mêmes particules, très légères, devant les cases
+      S.av.className = 'av1031';
+      S.av.setAttribute('aria-hidden', 'true');
+      const od = S.av.transferControlToOffscreen();
+      S.wk = new Worker(FXWU1022);
+      S.wk.postMessage({ type: 'init', canvas: oc, devant: od }, [oc, od]);
+    }
+    if (!S.box.isConnected) bd.insertBefore(S.box, bd.firstChild);
+    if (!S.av.isConnected) bd.appendChild(S.av);
+    const href = img.getAttribute('href') || img.getAttribute('xlink:href') || '';
+    if (S.bg.getAttribute('src') !== href) S.bg.src = href;
+    else if (S.bg.complete && S.bg.naturalWidth) bd.classList.add('ar1031on');
+    /* la boîte suit exactement l’image d’arène (zoom compris) */
+    const b = bd.getBoundingClientRect(),
+      k = bd.offsetWidth ? b.width / bd.offsetWidth : 1;
+    const g = [(r.left - b.left) / k - bd.clientLeft, (r.top - b.top) / k - bd.clientTop, r.width / k, r.height / k].map(v => Math.round(v * 2) / 2);
+    const t = g.join(',');
+    if (t !== S.taille) {
+      S.taille = t;
+      for (const e of [S.box, S.av]) Object.assign(e.style, { left: g[0] + 'px', top: g[1] + 'px', width: g[2] + 'px', height: g[3] + 'px' });
+      S.wk.postMessage({ type: 'size', w: Math.round(g[2]), h: Math.round(g[3]), dpr: Math.min(window.devicePixelRatio || 1, 1.25) });
+    }
+    const key = wx + '|' + se + '|' + TOD;
+    if (key !== S.key) {
+      S.key = key;
+      if (wx === 'soleil') {
+        S.sun = S.sun || document.createElement('span');
+        S.sun.className = 'sun1031';
+        S.sun.style.backgroundImage = `url("${FXA1022.wx_soleil}")`;
+        S.box.appendChild(S.sun);
+      } else if (S.sun) {
+        S.sun.remove();
+        S.sun = null;
+      }
+      const D = fxDef1022(wx, se),
+        n = ++S.n,
+        wk = S.wk;
+      const src = [...D.L.map(l => l.k), ...D.P.map(p => p.img)];
+      Promise.all(
+        src.map(
+          u =>
+            new Promise(ok => {
+              const o = fxImg1022(u);
+              if (o.ok) return ok(o.im);
+              o.im.addEventListener('load', () => ok(o.im), { once: true });
+              o.im.addEventListener('error', () => ok(null), { once: true });
+            })
+        )
+      )
+        .then(ims => Promise.all(ims.map(im => (im ? createImageBitmap(im) : null))))
+        .then(bm => {
+          if (n !== S.n || S.wk !== wk) return bm.forEach(x => x && x.close());
+          let i = 0;
+          const L = D.L.map(l => ({ s: l.s, vx: l.vx, vy: l.vy, a: l.a, sway: l.sway || 0, tw: l.tw || 0, img: bm[i++] })).filter(l => l.img);
+          const P = D.P.map(p => Object.assign({}, p, { img: bm[i++] })).filter(p => p.img);
+          wk.postMessage({ type: 'scene', L, P, G: D.G || [] }, [...L.map(l => l.img), ...P.map(p => p.img)]);
+        })
+        .catch(() => {});
+    }
+    if (!S.on) {
+      S.on = true;
+      S.wk.postMessage({ type: 'run', on: true, iv: PREF.fl960 ? 55 : 36 });
+    }
+  } catch (e) {
+    arOff1031();
+  }
+}
+setInterval(ar1031, 350);
+document.addEventListener('visibilitychange', () => (document.hidden ? arPause1031() : ar1031()));
+
+/* cases jusque-là immobiles : eau, boue, lave, hautes herbes, relief, brume, ombre, prisme, tombe */
+const dessinTactique0_1031 = dessinTactique;
+dessinTactique = function (S, k, x, y) {
+  let h = dessinTactique0_1031.apply(this, arguments);
+  try {
+    const t = S.tiles[k];
+    if (!t) return h;
+    const dec = ((Math.abs((x * 7 + y * 13) | 0) % 97) / 97) * 3;
+    const f = v => v.toFixed(1),
+      d = i => `style="animation-delay:${(-(dec + i * 0.7)).toFixed(2)}s"`;
+    const rond = (c, dx, dy, r, i) => `<circle class="${c}" cx="${f(x + dx)}" cy="${f(y + dy)}" r="${r}" ${d(i)}/>`;
+    const onde = (c, dx, dy, i) => `<ellipse class="${c}" cx="${f(x + dx)}" cy="${f(y + dy)}" rx="7" ry="3" ${d(i)}/>`;
+    const eclat = (c, dx, dy, r, i) => `<path class="${c}" d="M${f(x + dx)} ${f(y + dy - r)}l${f(r * 0.28)} ${f(r * 0.72)}l${f(r * 0.72)} ${f(r * 0.28)}l${f(-r * 0.72)} ${f(r * 0.28)}l${f(-r * 0.28)} ${f(r * 0.72)}l${f(-r * 0.28)} ${f(-r * 0.72)}l${f(-r * 0.72)} ${f(-r * 0.28)}l${f(r * 0.72)} ${f(-r * 0.28)}z" ${d(i)}/>`;
+    let a = '';
+    if (t.w && !t.flq1028 && !t.ice1028) a += onde('v31 eau', -5, -3, 0) + onde('v31 eau', 6, 5, 1.7) + eclat('brl1028', 8, -6, 3, 1);
+    if (t.mud > 0 && !t.w) a += rond('v31 boue', -7, 2, 2.6, 0) + rond('v31 boue', 6, -3, 2, 1) + rond('v31 boue', 2, 7, 1.6, 2);
+    if (t.lava > 0 && !t.w) a += rond('v31 braise', -6, 4, 1.7, 0) + rond('v31 braise', 5, 1, 1.3, 1) + rond('v31 braise', 0, 7, 1.5, 2);
+    if (t.grass) a += eclat('v31 brin', -9, -2, 2.6, 0) + eclat('v31 brin', 7, -7, 2.2, 1.5);
+    if (t.h590) a += eclat('brl1028', -8, -7, 2.6, 1);
+    if (t.voile1028 === 'ombre') a += rond('v31 nuee', -5, 2, 8, 0) + rond('v31 nuee', 7, -3, 6, 2);
+    if (t.voile1028 === 'brume') a += rond('v31 vapeur', -6, 1, 9, 0) + rond('v31 vapeur', 7, 3, 7, 2.2);
+    if (t.prisme1028) a += rond('v31 halo', 0, -5, 13, 0);
+    if (t.tombe1028) a += rond('v31 feu', -10, -8, 2.2, 0) + rond('v31 feu', 10, -12, 1.8, 1.6);
+    if (a) h += `<g class="g31" pointer-events="none">${a}</g>`;
+  } catch (e) {}
+  return h;
+};
+
 try {
   NEWS416.unshift(['i-star', 'Stratégie', 'Le terrain et la stratégie adverse se voient avant le combat : composez votre équipe en conséquence. Champions, Ligue et rivaux ont un soigneur et un Pokémon de contrôle. Les Pokémon rapides remplissent leur Élan et finissent par jouer deux fois. La table des combos passe à 12 éléments, avec 28 nouvelles réactions. Les légendaires transforment l’arène à chaque phase et ne tombent plus en deux manches. Les dresseurs accumulent aussi des losanges et lancent leurs attaques Expertes. Le mode Normal est nettement plus dur ; Facile reste accessible. Le bilan montre les soins et les statuts. Nouvelles CT : Hâte et Vibra Soin. 10 nouveaux Pokémon : Sabelette, Sablaireau, Soporifik, Hypnomade, Ptéra, Scorplane, Scorvol, Caratroc, Korillon et Éoko. Et l’équilibre de tous les autres a été refait.', null]);
   NEWS416.splice(8);
 } catch (e) {}
+
+NEWS416.unshift(['i-star', 'Météo vivante', 'Sur l’Accueil, pluie, neige, grêle, sable, soleil, pétales, feuilles et lucioles bougent en direct et se voient enfin : éclaboussures, grêlons qui rebondissent, vent. En hiver, la neige tombe même les jours de pluie. En combat, la météo (ou la saison) bouge derrière les cases, et l’eau, la boue, la lave, les herbes, la brume, les prismes et les tombes s’animent.', null]);
+NEWS416.splice(8);
 
 try { renderMapInfo(); } catch (e) {}
 })();
@@ -84696,6 +84870,36 @@ html.a11y-rm #bSvg .brume1028,html.a11y-rm #bSvg .brl1028,html.a11y-rm #bSvg .ri
 #mx.mx{grid-template-columns:104px repeat(12,46px);overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 #mx.mx .rh,#mx.mx .corner{position:sticky;left:0;z-index:2;min-width:0;background:#2a1c0d;box-shadow:-18px 0 0 #2a1c0d;padding-left:4px}
 #mx.mx .corner{color:#cdbb96;font-size:9.5px;align-self:stretch;display:flex;align-items:flex-end}
+
+/* v10.31 : rayons de soleil vivants, aussi en mode fluide (transformation peu coûteuse) */
+html body #accueil .v4-hero .hv428>.fx1022-sun{mix-blend-mode:screen;transform-origin:0 0;animation:fxs1031 5s ease-in-out infinite alternate}
+html.fl960.pk-calme:not(.a11y-rm) body #accueil .v4-hero .hv428>.fx1022-sun{animation:fxs1031 5s ease-in-out infinite alternate!important}
+html.a11y-rm body #accueil .v4-hero .hv428>.fx1022-sun{animation:none!important}
+@keyframes fxs1031{from{opacity:.55;transform:scale(1.02) rotate(-2deg)}to{opacity:1;transform:scale(1.1) rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){html body #accueil .v4-hero .hv428>.fx1022-sun{animation:none!important}}
+
+/* v10.31 : arène vivante (météo derrière les cases) */
+html body #bBoard>.ar1031{position:absolute;z-index:0;pointer-events:none;overflow:hidden;margin:0}
+html body #bBoard>.ar1031>img,html body #bBoard>.ar1031>canvas,html body #bBoard>.ar1031>.sun1031{position:absolute;inset:0;width:100%;height:100%;margin:0;max-width:none;display:block;object-fit:fill}
+html body #bBoard>.ar1031>.sun1031{background:center/cover no-repeat;mix-blend-mode:screen;transform-origin:0 0;animation:fxs1031 5s ease-in-out infinite alternate}
+html body #bBoard.ar1031on #bSvg image.pv471{opacity:0}
+html body #bBoard.ar1031on>.wx850{display:none!important}
+/* cases animées */
+#bSvg .v31{transform-box:fill-box;transform-origin:center}
+#bSvg .v31.eau{fill:none;stroke:rgba(225,245,255,.8);stroke-width:.9;opacity:0;animation:rip1028 2.6s ease-out infinite}
+#bSvg .v31.boue{fill:rgba(150,110,70,.9);stroke:rgba(225,190,140,.85);stroke-width:.5;opacity:0;animation:bub1028 2.8s ease-in infinite}
+#bSvg .v31.braise{fill:#ffb347;opacity:0;animation:ems1028 1.9s ease-out infinite}
+#bSvg .v31.brin{fill:#d8ff9a;opacity:0;animation:brl1028 2.8s ease-in-out infinite}
+#bSvg .v31.nuee{fill:rgba(30,6,55,.55);opacity:.2;animation:wsp1028 3.6s ease-in-out infinite alternate}
+#bSvg .v31.vapeur{fill:rgba(215,200,255,.34);opacity:.2;animation:wsp1028 3.2s ease-in-out infinite alternate}
+#bSvg .v31.halo{fill:rgba(170,235,255,.32);opacity:.15;animation:pgl1028 2s ease-in-out infinite alternate}
+#bSvg .v31.feu{fill:#b9f6ff;opacity:0;animation:ems1028 2.4s ease-out infinite;filter:drop-shadow(0 0 2px #6fd8ff)}
+#bSvg image.bu790{transform-box:fill-box;transform-origin:50% 90%;animation:trn1028 2.6s ease-in-out infinite alternate}
+#bSvg path.wv{animation:vag1031 3s ease-in-out infinite alternate}
+@keyframes vag1031{from{transform:translateX(-1.8px)}to{transform:translateX(1.8px)}}
+html.pk-calme #bSvg .v31,html.pk-calme #bSvg image.bu790,html.pk-calme #bSvg path.wv,html.a11y-rm #bSvg .v31,html.a11y-rm #bSvg image.bu790,html.a11y-rm #bSvg path.wv{animation:none!important}
+@media (prefers-reduced-motion:reduce){#bSvg .v31,#bSvg image.bu790,#bSvg path.wv,html body #bBoard>.ar1031>.sun1031{animation:none!important}}
+html body #bBoard>.av1031{position:absolute;z-index:2;pointer-events:none;margin:0;max-width:none;opacity:.42;mix-blend-mode:screen}
 </style>
 </body>
 </html>
